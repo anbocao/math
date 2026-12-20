@@ -16,6 +16,10 @@ $$13 \leq \sigma \leq N \leq 38.$$
 
 The 39-point set is minimal under deletion. A different set with fewer points could still obstruct coverage. The question for 14 arbitrary points remains open in this work.
 
+## Fourteen points
+
+A separate [research supplement](fourteen-points/) gives two sufficient conditions for fourteen points. The tests cover all configurations with minimum separation at least 0.38, as well as all configurations with at most nine pairs at distances in [1.990, 2.026]. The general lower bound remains 13 in this work.
+
 ## Reproduce the results
 
 From this directory, with Python 3.9 or later and a C++17 compiler supporting signed 128-bit integers, run

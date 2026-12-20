@@ -1,0 +1,116 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163352}
+\definecolor{teal}{HTML}{006E72}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdftitle={Two sufficient conditions for covering fourteen points}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Discrete geometry\quad$\cdot$\quad Unit disk coverings}
+\fancyhead[R]{\small\sffamily\color{ink}Research supplement\quad 19 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Two sufficient conditions for fourteen points}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{8pt}{\large\sffamily\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\area}{\mathcal A}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\main}{\href{https://github.com/anbocao/math/blob/main/inaba-unit-disk-covering/Unit-disks.pdf}{main paper}}
+\begin{document}
+{\fontsize{21}{24}\selectfont\bfseries\color{ink}Two sufficient conditions for covering\\fourteen points\par}
+\lead{Claim.} Fourteen distinct points in the plane admit a cover by open unit disks with centers at least two units apart if either of the following holds.
+\begin{enumerate}
+\setlength\itemsep{3pt}
+\item[(A)] Every pair of points is at distance at least $0.38$.
+\item[(B)] At most nine unordered pairs have distance in $[1.990,2.026]$.
+\end{enumerate}
+A counterexample would have to violate both conditions. The converse fails. For example, put seven points on each of $x=0$ and $x=2$ at heights $k/100$ for $k=-3,\ldots,3$. The minimum distance is $0.01$ and all 49 cross-pairs are in the band, yet disks centered at $(0,0)$ and $(2,0)$ cover all fourteen points.
+
+These computer-assisted arguments extend the \main. The general fourteen-point question remains unresolved. The main new step in (A) is to allocate different parts of the rotation integral to different neighbors.
+
+\sect{1\quad A common inequality}
+Suppose there is no cover. Choose a smallest noncoverable subset of size $n\le14$. Its diameter is at most $4(n-1)\le52$, by the component argument in the main paper. Both conditions are inherited by subsets. For $q_i=R_\alpha p_i$, use the same triangular lattice of area $\area=2\sqrt3$. Let $\theta$ be a ray direction and $\phi$ its angular distance to the nearest multiple of $\pi/3$. For the displacement $v=q_j-q_i$, write $\rho_v$ for the first bisector radius, capped at 2, and put
+\[
+ \ell_v=\tfrac12\big(\min(\rho_v,\sec\phi)^2-1\big)_+,\qquad
+ p=\min(0.03,\tfrac12\tan^2\phi),\qquad z_v=p-\ell_v .
+\]
+The dependence on $\theta$ is implicit. For each ordered pair choose a weight $w_{ij}\in[0,1]$ which may depend on both angles, with $\sum_{j\ne i}w_{ij}\le1$ almost everywhere. Set
+\[
+ K_{ij}=\mathbf1_{\{\rho_v\ge1\}}\big((z_v)_+-w_{ij}(-z_v)_+\big),
+ \qquad D_i=p-\max_{j\ne i}\ell_{q_j-q_i}.
+\]
+We have $D_i\le\sum_{j\ne i}K_{ij}$. Indeed, a neighbor with maximal radius has radius at least 1 by the uncovered-ray argument of Section 3 of the main paper. If $D_i\ge0$, it contributes $D_i$ and all other terms are nonnegative. If $D_i<0$, every term is at least $w_{ij}D_i$, proving the assertion.
+
+Let $A_{ij}$ denote the integral of $K_{ij}$ over a full turn of $\theta$, averaged over a full turn of $\alpha$. With $x=\sqrt{0.06}$ the price integral is $P=6(x-\arctan x)+0.36(\pi/6-\arctan x)$. The area inequality from Section 2 of the main paper gives
+\begin{equation}
+ \sum_{i\ne j} A_{ij}\ \ge\ nP-n(\area-\pi)+\area
+ \ \ge\ 14(P+\pi)-26\sqrt3\ >\ 0.77451 .\tag{1}
+\end{equation}
+Here $P\le\area-\pi$ follows by integrating $p\le\tfrac12\tan^2\phi$. We obtain contradictions to (1) by two different weight choices.
+\newpage
+\sect{2\quad Separated points}
+Assume (A). Fix $i$ and a ray direction $\theta$. For each neighbor in the annulus $1.94\le |q_j-q_i|\le2.06$, the weight will equal one on a common interval of \emph{displacement directions} of length $\omega=\pi/18$ and zero elsewhere. Set the other weights to zero.
+
+\lead{Disjointness.} Two annular neighbors cannot lie in the same interval of width $\omega$. If their radii are $s,t$ and their angular separation is $\delta\le\omega$, their squared distance satisfies
+\[
+ (s-t)^2+2st(1-\cos\delta)
+ \ \le\ 0.12^2+2.06^2(\pi/18)^2
+ \ <\ 0.38^2 .
+\]
+Thus at most one neighbor of $i$ receives weight one. The argument allows arbitrarily many pairs in the annulus, subject to separation.
+
+\lead{Choice of directions.} Write $\theta=k\pi/3+\beta$ with $-\pi/6\le\beta\le\pi/6$. For positive $\beta$ use the following interval for $\arg v-k\pi/3$, modulo $2\pi$.
+\[
+ \begin{cases}
+ [-\omega,0] & 0<\beta<3\pi/20,\\
+ [2\pi/3,2\pi/3+\omega] & 3\pi/20<\beta<\pi/6.
+ \end{cases}
+\]
+For negative $\beta$, reflect the interval for $-\beta$ about zero. The finitely many boundary rays may be ignored. This choice captures large negative contributions near the corners of the hexagon. It was selected by numerical exploration. Only disjointness and the verified integral estimates matter for the proof.
+
+\lead{Changing coordinates.} Rotating the displacement and ray together by $\pi/3$ or reflecting both preserves the rule and the integrand. Integrating over all $\theta$ first, one may therefore average the actual displacement direction $\gamma=\arg v$ uniformly on $[0,\pi/6]$. In these coordinates the weight equals one, almost everywhere, exactly when the distance is in the annulus, $0<\gamma<\pi/18$, and
+\[
+ \frac{\theta}{2\pi}\bmod 1\ \in\
+ \left[\frac{111}{120},1\right]\ \cup\
+ \left[\frac{89}{120},\frac{90}{120}\right].
+\]
+The first interval comes from $k=0$ and negative $\beta$. The second comes from $k=4$ and positive $\beta$ near $\pi/6$.
+
+\lead{Enclosure.} The program \texttt{separated.cpp} bounds $A_{ij}$ by $0.004253$ throughout $[0.38,52]$. Its computation is described on the next page. We conclude
+\[
+           \sum_{i\ne j}A_{ij}\le 14\cdot13\cdot0.004253
+           =0.774046<0.77451,
+\]
+contradicting (1). This establishes the computer-assisted claim under (A).
+\newpage
+\sect{3\quad Few pairs near distance two}
+Assume (B) and use $w_{ij}=1/13$ for every pair. The weight sum is at most one. The program \texttt{nine.cpp} bounds the averaged signed costs by $0.00665$ in $[1.990,2.026]$ and by $0.00399$ elsewhere through radius 52, starting at $0.001$. The resulting ordered bound, including the short distances treated below, is
+\[
+  2(9\cdot0.00665+82\cdot0.00399)=0.77406<0.77451.
+\]
+This contradicts (1) and proves the claim under (B).
+
+\lead{Distances below $0.001$.} A positive contribution requires a minimizing copy $w=\lambda+v$ with bisector radius $1\le s<\sqrt{1.06}<1.03$. Since $|w|\le2s$, only $\lambda=0$ and the six vectors of length 2 are possible. For $\lambda=0$, the eligible ray angles have total length at most $2\arcsin(0.0005)<0.0011$.
+
+For any of the other six vectors, write $\eta$ for its angle to the ray. The identity $|s e_\theta-w|=s$ gives $|s e_\theta-\lambda|\le s+0.001$. Squaring yields $s\cos\eta\ge1-(2s\cdot0.001+10^{-6})/4>b=0.99948$, so $|\eta|<0.25$. Since $\sec\phi\le 1/\cos\eta<s/b$ and positivity requires $s<\sec\phi$, each positive term is at most $0.53(b^{-2}-1)<0.00056$. The total is below $0.03\cdot0.0011+6\cdot0.5\cdot0.00056<0.002$.
+
+\sect{4\quad Reproducing the enclosures}
+Both programs use the integer Taylor enclosures in Sections 4--5 of the main paper. There are 52 blocks. The largest vertical folding multiple is 15 and the rounding allowance remains $12/10^6$. Ordinary bins which need refinement are evaluated by the local routine. It uses $7200,9600,14400,28800$ ray arcs as the radial half-width in millionths falls through $400,150,70$. The maximum refined block is 8 for (A) and 2 for (B), so at most three vertical folding steps occur within the local rounding budget of $6/10^6$.
+
+For (A), negative costs are included only on fully eligible bins. With zero-based outer index $i$ among $M$ bins, require $3(i+1)\le M$. The two ray intervals align exactly since $120$ divides the ray count. On these bins the displacement is translated by $(-2,0)$ with its signs preserved. A coordinate reflection alone could change eligibility. Other bins can discard negative costs, which permits the usual folding. The recorded maximum bounds are as follows.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Test & Outside its band & Inside its band\\
+\midrule
+(A) $[1.94,2.06]$ & 0.00425237 & 0.00423056\\
+(B) $[1.990,2.026]$ & 0.00398990 & 0.00664624\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lead{Scope.} Both arguments use external computation. They share code and are outside the Lean proof. ChatGPT assisted with the derivation, implementation and writing. Independent review is pending. See the accompanying README for reproduction commands.
+\end{document}

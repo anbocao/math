@@ -7,3 +7,6 @@ __pycache__/
 .lake/
 *.olean
 *.ilean
+/fourteen-points/separated
+/fourteen-points/nine
+/fourteen-points/*-local.txt
