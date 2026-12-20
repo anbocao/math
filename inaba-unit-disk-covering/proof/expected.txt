@@ -1,0 +1,24 @@
+midpoint 400748 916187 old -3134515978 cutoff -2602000000 new 740915978
+On [1.15970, 1.15972] the exact integrand is greater than 0.0047.
+Rational constants, final strict inequality and 39 input coordinates verified.
+39 points: verified all 39 deletions. Witnesses use 14 two-disk and 25 three-disk placements.
+Running lower
+Table ready
+Ordinary: max 216663 at 1503800 failures 0
+Small: 231814 Window: 335832
+All radial intervals certified.
+Running box_check
+Box method: 39 points, denominator 800, 45131 tiles visited, 1679 candidate groups, 3024 full partitions after pruning, 21026 product boxes.
+PROVED: no cover.
+Running tangent
+short 237152 window 338357
+table complete
+regular 235086
+table complete
+regular 220310
+Running circle_check
+Circle method: 39 points, denominator 800, 1475 candidate sets, 39683 partitions visited, 77138569 rectangle nodes.
+PROVED: no cover.
+Running direct
+No cover. Splits 385909500 forced 55908387 misses 65575653 collisions 320333848
+All requested checks passed.

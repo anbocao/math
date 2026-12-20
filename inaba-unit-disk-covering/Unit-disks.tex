@@ -1,0 +1,324 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=1in,bottom=.96in,headheight=15pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,tikz,booktabs,fancyhdr,fancyvrb}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163352}
+\definecolor{teal}{HTML}{006E72}
+\definecolor{rust}{HTML}{AF4319}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdftitle={Bounds for covering points with disjoint unit disks}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Discrete geometry\quad$\cdot$\quad Unit disk coverings}
+\fancyhead[R]{\small\sffamily\color{ink}Research draft\quad 19 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Covering points with disjoint unit disks}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\sect}[1]{\par\addvspace{8pt}{\large\sffamily\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pts}{\foreach \xi/\yi in {-680/-382,-471/-416,-174/-387,57/-346,268/-376,501/-403,704/-360,-798/-174,-583/-218,-361/-232,-175/-164,-19/-119,162/-144,372/-210,578/-189,803/-181,-718/10,-505/-17,-317/-4,318/-4,529/3,734/6,-796/186,-558/187,-360/226,-179/160,-13/124,169/142,386/191,586/211,805/194,-698/351,-527/411,-251/434,-79/381,92/347,274/372,493/415,699/386} \fill[ink] ({\xi/800},{\yi/800}) circle[radius=1.85pt];}
+\newcommand{\loss}{\ell}
+\newcommand{\area}{\mathcal A}
+\newcommand{\dd}{\,\mathrm d}
+\begin{document}
+{\fontsize{22}{25}\selectfont\bfseries\color{ink}Bounds for covering points\\with disjoint unit disks\par}
+\vspace{2pt}
+\lead{Abstract.} We give a computer-assisted proof that every thirteen points in the plane admit a cover by disjoint open unit disks. We also give thirty-nine rational points that admit no cover even by closed unit disks with disjoint interiors. The lower bound combines an average over rotations of the triangular lattice with a bound on the number of pairs at distances near 2. The upper bound follows by subdivision of the space of centers. Deleting any one of the thirty-nine points permits a strict cover.
+
+\sect{1\quad The covering problem}
+A packing is a family of disks of radius one whose centers are pairwise at least two units apart. Inaba asked for the largest number of points that can always be covered by such a packing \cite{a,b}. Let $N$ denote this number when boundary points count, and let $\sigma$ denote it when the disks are open. The centers may be anywhere in the plane.
+
+\lead{Theorem 1.} The two thresholds satisfy
+\[
+                \boxed{\quad13\ \leq\ \sigma\ \leq\ N\ \leq\ 38.\quad}
+\]
+Aloupis et al.\ \cite[Theorem 2]{a} used $k$ for the size of a \emph{smallest counterexample}. Thus $k\ge13$ would guarantee covers through twelve points. Bundo and Nakai \cite[Section 4.1]{b} identified an error in the twelve-point calculation. For equally spaced shifts the minimum in that argument is $1.088661\ldots$, above the required threshold of one.
+
+Bundo and Nakai \cite{b} proved $12\le\sigma\le42$ by other methods, giving a 43-point obstruction. Winkler \cite{w} mentions 42 points without an explicit construction there. Perrault \cite{p} proved the twelve-point result by averaging over rotations. We use his farthest-site argument and exceptional-pair graph. The diameter reduction lets us bound the signed integral directly on a finite range. Section 6 treats the obstruction separately.
+\begin{center}
+\begin{tikzpicture}[x=3.26cm,y=3.26cm]
+\draw[black!20,thin] (-1.1,0)--(1.1,0) (0,-.63)--(0,.63);
+\pts
+\begin{scope}[shift={(2.48,0)}]
+\clip (-1.12,-.63) rectangle (1.12,.63);
+\foreach \x/\y in {-1.089443/.467796,.759398/-.318777}
+ \draw[draw=teal,fill=teal!10,thick] (\x,\y) circle[radius=1];
+\pts
+\draw[rust,fill=white,line width=1.3pt] ({-471/800},{-416/800}) circle[radius=2.6pt];
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\vspace{-6pt}
+{\small\lead{Figure 1.} Left, the 39-point set. Right, deleting the circled point $(-471,-416)/800$ lets two unit disks cover the other 38. Their centers are $(-1089443,467796)/10^6$ and $(759398,-318777)/10^6$. The figure crops both disks.\par}
+
+\lead{Status.} The two computational arguments are reproducible from the supplied sources. Appendix B describes the partial Lean formalization. The exact thresholds remain open.
+\newpage
+\sect{2\quad An area inequality for a failed cover}
+Suppose some set of thirteen distinct points has no open cover. Choose a smallest noncoverable subset $S=\{p_1,\ldots,p_n\}$ of it. Join points at distances less than 4. If the graph were disconnected, we could cover its components separately and keep only disks covering an assigned point. Centers from different components would be more than $4-1-1=2$ apart. Thus $2\le n\le13$ and the diameter of $S$ is at most $4(n-1)\le48$.
+
+\lead{Translations.} Put $\Lambda=\mathbb Z(2,0)+\mathbb Z(1,\sqrt3)$, $e_t=(\cos t,\sin t)$ and $q_i=R_\alpha p_i$, where $R_\alpha$ denotes rotation by $\alpha$. Write $d$ for distance modulo $\Lambda$. Translations $y$ of the lattice can be represented in $(0,2]\times(0,\sqrt3]$, of area $\area=2\sqrt3$. A translate covers the rotated points precisely when every $d(y,q_i)<1$. Rotating such a cover back would cover $S$.
+
+For fixed $\alpha$, let $C_i$ consist of translations $y$ with $d(y,q_i)\ge1$ and $d(y,q_i)\ge d(y,q_j)$ for every $j$. Keep all ties. Since every translate fails, the cells cover the translation rectangle and $\sum_i |C_i|\ge\area$. Except for finitely many rotations, the sites are distinct modulo $\Lambda$, since a circle of fixed positive radius meets only finitely many lattice vectors.
+
+\lead{Rays.} The six nearest nonzero lattice vectors have length 2. Their bisectors bound the Voronoi hexagon of the origin, of inradius 1. Its radial function is $h(\theta)=\sec\phi$, where $\phi$ is the distance from $\theta$ to $(\pi/3)\mathbb Z$. Following \cite[Sections 3--5]{p}, set
+\[
+ \rho_v(\theta)=\min\left(2,\inf_{\substack{w\in v+\Lambda\\e_\theta\cdot w>0}}
+ \frac{|w|^2}{2e_\theta\cdot w}\right),\qquad
+ \loss_\theta(s)=\tfrac12\big(\min(s,h(\theta))^2-1\big)_+ .
+\]
+The cutoff 2 exceeds the circumradius $2/\sqrt3$. The infimum is measurable as a countable infimum, with excluded quotients replaced by 2 after clipping. Define
+\[
+ R_i(\theta)=\max_{j\ne i}\rho_{q_j-q_i}(\theta),\qquad
+ L_i=\int_0^{2\pi}\loss_\theta(R_i(\theta))\dd\theta .
+\]
+
+\lead{Bounding one cell.} Fix a rotation with distinct sites modulo $\Lambda$. Lift $y\in C_i$ relative to a nearest copy of $q_i$, writing the displacement as $te_\theta$ in its hexagon. Then $1\le t\le h(\theta)$. For every $j\ne i$ a nearest relative copy $w\in q_j-q_i+\Lambda$ satisfies $|te_\theta-w|\le t$. Here $w\ne0$, so expansion gives $2t e_\theta\cdot w\ge |w|^2>0$. Hence $t\ge R_i(\theta)$.
+
+The region described by these necessary inequalities projects onto a superset of $C_i$. Projection cannot increase area, as one sees by cutting the region along translates of the fundamental rectangle and translating each piece back. The radial area density of this region is
+\[
+ \int_{\max(1,\min(R_i,h))}^{h}t\dd t
+   =\frac{h^2-1}{2}-\loss_\theta(R_i).
+\]
+Integrating over the hexagon gives $|C_i|\le\area-\pi-L_i$. Summing gives, for almost every rotation,
+\begin{equation}
+            \sum_i L_i\ \le\ n(\area-\pi)-\area . \tag{1}
+\end{equation}
+\newpage
+\sect{3\quad How the pairwise estimates imply thirteen}
+Write $c=1/50$, $p(\theta)=\min(c,\tfrac12\tan^2\phi)$ and $g(z)=\max(z,z/12)$. Define the signed contribution of a displacement $v$ by
+\begin{equation}
+ K(v,\theta)=\mathbf1_{\{\rho_v(\theta)\ge1\}}\,
+ g\big(p(\theta)-\loss_\theta(\rho_v(\theta))\big),\qquad
+ F(v)=\int_0^{2\pi}K(v,\theta)\dd\theta .\tag{2}
+\end{equation}
+The weak inequality includes ties. The definitions also assign bounded values at lattice coincidences. Changing these values on the finitely many exceptional rotations for a nonzero displacement would leave its average unchanged.
+
+\lead{Pointwise inequality.} In every direction, some $j\ne i$ has $\rho_{q_j-q_i}\ge1$. Otherwise at $y=q_i+e_\theta$ every other site would have distance strictly less than 1. This follows by taking a copy with quotient less than 1. Moving $y$ slightly toward $q_i$ would cover all sites, a contradiction.
+
+Put $D=p(\theta)-\loss_\theta(R_i)$. If $D\ge0$, a neighbor attaining $R_i$ contributes $D$ and all other terms are nonnegative. If $D<0$, each term is at least $D/12$ and there are at most twelve terms. Either way,
+\[
+             p(\theta)-\loss_\theta(R_i)\le\sum_{j\ne i} K(q_j-q_i,\theta).
+\]
+
+\lead{Rotation average.} Write $P_0=\int_0^{2\pi}p(\theta)\dd\theta$ and $A(r)=(2\pi)^{-1}\int_0^{2\pi}F(re_\alpha)\dd\alpha$. All integrands are bounded and measurable. A shift of $\alpha$ removes the initial direction of each pair. Integrate the last inequality, sum over $i$, apply (1) and average over rotations to get
+\begin{equation}
+  n P_0-n(\area-\pi)+\area\ \le\ 2\sum_{i<j} A(|p_i-p_j|). \tag{3}
+\end{equation}
+With $a=\arctan(1/5)$, integration on twelve congruent sectors gives
+$P_0=6(1/5-a)+12c(\pi/6-a)$. Since $p\le (h^2-1)/2$, we have $P_0\le\area-\pi$. Hence the left side of (3) is at least its value for $n=13$, which exceeds $0.49238$. The script \texttt{constants.py} bounds $\pi$ by Machin's identity and the arctangents by alternating series.
+
+\lead{Lemma 2.} For $0<r\le48$, the averaged contribution satisfies
+\[
+ A(r)\le
+ \begin{cases}
+ 0.0034 & \text{if } 1.94\le r\le2.06,\\
+ 0.0024 & \text{otherwise}.
+ \end{cases}
+\]
+
+\lead{Conclusion given the lemma.} Join pairs in $[1.94,2.06]$. This graph contains no $K_4$. Any four planar points give a nonacute angle, using a convex quadrilateral, a point inside a triangle, or a collinear triple. The opposite side would have length at least $1.94\sqrt2>2.06$. By Tur\'an's theorem at most $\lfloor13^2/3\rfloor=56$ of at most 78 pairs are exceptional. Thus the right side of (3) is at most
+\[
+       2(78\cdot0.0024+56\cdot0.001)=0.4864 < 0.49238 .
+\]
+This proves the lower bound subject to Lemma 2. Section 3.1 handles short distances. Sections 4 and 5 cover the remaining range.
+\newpage
+\sect{3.1\quad A negative bound at short distances}
+For $0<r\le0.006$ we prove the stronger estimate $A(r)\le-0.00048$. Write $I=[-\pi/6,\pi/6]$ and $C(\theta)=(h(\theta)^2-1)/2=\tfrac12\tan^2\theta$ on $I$. By sixfold lattice symmetry, rotating both arguments of $K$ by $\pi/3$ preserves it. Shift the rotation variable on each sector and pair opposite rotations to get
+\begin{equation}
+ A(r)=\frac3\pi\int_0^\pi\int_I
+ \big(K(re_\alpha,\theta)+K(-re_\alpha,\theta)\big)\dd\theta\dd\alpha .\tag{4}
+\end{equation}
+Fix $\alpha$ and $\theta$. Of the two displacements, call one with nonpositive projection on $e_\theta$ the rear displacement and the other the front displacement. Either choice works at zero projection.
+
+\lead{Rear displacement.} Put $t=h(\theta)-0.00413$. We have $1\le h(\theta)\le2/\sqrt3<1.16$. Every nonzero lattice vector $\lambda$ satisfies $|\lambda|\ge2$ and, by the hexagon property, $2h(\theta)B\le|\lambda|^2$ for $B=e_\theta\cdot\lambda$. Consequently
+\[
+ |\lambda|^2-2tB\ \ge\
+ \begin{cases}
+ 4-2\cdot1.16\cdot1.7=0.056, & B\le1.7,\\
+ 2\cdot0.00413\cdot1.7=0.014042, & B\ge1.7 .
+ \end{cases}
+\]
+Both bounds exceed $2t\cdot0.006+0.006^2\le0.013956$. Hence $|\lambda-te_\theta|\ge t+0.006$. For the rear displacement $v$, this gives $|\lambda+v-te_\theta|\ge t$. The copy $v$ itself has nonpositive projection. Thus $\rho_v\ge t$ and
+$\loss_\theta(\rho_v)\ge C(\theta)-0.0048$, since $1.16\cdot0.00413<0.0048$.
+
+Write $z=p-\loss_\theta(\rho_v)$. Then $z\le0.0248-C(\theta)$ and $z\le0.0048$. Outside $|\theta|\le0.23$, we have $C(\theta)\ge\theta^2/2>0.0248$. Using $g(z)=z/12+11z_+/12$ yields
+\[
+ K(v,\theta)\le \frac{0.0248-C(\theta)}{12}
+          +0.0044\,\mathbf1_{\{|\theta|\le0.23\}}.
+\]
+If $\rho_v<1$, the loss vanishes and $C(\theta)\le0.0048$, so this bound also holds then.
+
+\lead{Front displacement.} Its projection is $r|\cos(\alpha-\theta)|$. Its own bisector forces zero contribution unless $|\cos(\alpha-\theta)|\le r/2\le0.003$. Since $-\pi/6\le\alpha-\theta\le7\pi/6$ and $\sin(0.0031)>0.003$, the possible angles lie within $0.0031$ of $\alpha-\pi/2$. The contribution is at most $0.02$ on this interval of length $0.0062$.
+
+\lead{Integration.} As $\int_I C(\theta)\dd\theta=(2\sqrt3-\pi)/6$, the inner integral in (4) is at most
+\[
+  \frac{0.0248\,\pi/3-(2\sqrt3-\pi)/6}{12}
+     +0.46\cdot0.0044+0.0062\cdot0.02 \ \le\ -0.00016.
+\]
+The last comparison follows already from $\pi<3.1416$ and $\sqrt3>1.732$. Equation (4) proves the claim. The numerical checks below start at $0.001$, overlapping this analytic range.
+\newpage
+
+\sect{4\quad Certifying the angular integral}
+For the rest of Lemma 2, the program \texttt{lower.cpp} bounds the integrals over entire intervals of both angles and the radius. All computations use integers. This section describes the inner integral in (2). Section 5 covers the outer average. Lengths in the program are scaled by $U=10^6$. We use unscaled lengths in the formulas below.
+
+\lead{Input to the inner calculation.} Suppose $v$ lies within $\epsilon$ of a nominal vector $(x,y)$ after lattice translation and symmetry, with $0\le x\le1.001$ and $0\le y\le0.868$. Both operations preserve $F$. For each
+\[
+ w=(x+2i+j,\,y+j\cdot1.732051),\qquad |i|\le2,\quad |j|\le1,
+\]
+retain the vector if $|w|\le2.32$. Its true copy is within $d=\epsilon+1/U$ of $w$, where $d\le0.002001$. Other copies do not affect the loss, since the radial bisector is at least half the copy length and $h\le2/\sqrt3$. In fact $2.32-d>4/\sqrt3$. If $|j|\ge2$ the vertical difference alone exceeds $4/\sqrt3$, and if $|i|\ge3$ with $|j|\le1$ the horizontal difference suffices.
+
+\lead{One direction interval.} Split $[0,2\pi]$ into $L$ equal arcs, with $12\mid L$. Let $u$ approximate the midpoint unit vector with error below $1.5/U$ in Euclidean norm. Take $s=\lceil3141593/L\rceil/U\ge\pi/L$. With the cross term rounded upward to a multiple of $U^{-2}$, use a two-sided enclosure for the whole arc.
+\[
+ E=6/U+2s^2+s|\det(u,w)|,\qquad B_\pm=u\cdot w\pm E.
+\]
+Indeed, resolve the rotated unit vector along its exact midpoint and perpendicular. Use $|\sin t|\le s$ and $1-\cos t\le s^2/2$ with $|w|\le2.32$. The $6/U$ term absorbs both midpoint errors, so $B_-\le e_\theta\cdot w\le B_+$.
+
+\lead{Exclusion and lower bounds.} If $|w|^2-2B_-<-2d$, then
+$|w-e_\theta|^2\le1+|w|^2-2B_-<1-2d\le(1-d)^2$.
+The true copy is strictly closer to $e_\theta$ than the origin, so the integrand vanishes on the arc. This test requires the \emph{lower} dot product bound. Otherwise put $B=B_+$ and $D=|w|^2-2B$. A copy with $B+d\le0$ gives no restriction. For the others set
+\[
+ z=\max\left(0,\frac{D-2d-d^2}{2(B+d)}\right).
+\]
+If $z>0$, for $1\le t\le1+z$ one has $|w-te_\theta|^2\ge(t+d)^2$ by expansion. The uncapped bisector radius is at least $1+z$. If $z=0$, use only nonnegativity. Thus take the minimum $m$ of the lower bound for $\tfrac12\tan^2\phi$ and all values $z+z^2/2$, rounding down. A division may be skipped when $z$ already exceeds the current minimum.
+
+\lead{Summing.} If $p^+$ bounds the price above on the arc, then $g(p^+-m)$ bounds its integrand. When $\rho_v<1$, necessarily $m=0$, so the bound still holds. The function $g$ is increasing even on negative inputs. Multiply the sum of these bounds by $2\pi/L$ and round upward to units of $10^{-8}$. For a negative sum use the lower endpoint of the interval for $\pi$.
+\newpage
+\sect{5\quad Covering the radius and rotation ranges}
+Sixfold symmetry and reflection reduce the average of $F(re_\alpha)$ to $\alpha\in[0,\pi/6]$. Partition this interval into $M$ equal arcs. A radial interval with midpoint $r$, half-width $h$ and upper endpoint $b$ gives a displacement from the midpoint vector of at most
+\[
+                  \sqrt{h^2+(b\pi/(12M))^2}.
+\]
+This follows from the cosine law and $2(1-\cos t)\le t^2$. Apply the same lattice translation and reflections to a whole neighborhood, even if part of it crosses an edge of the representative rectangle.
+
+\lead{Ordinary intervals.} For $0.02\le r\le48$ outside $(1.94,2.06)$, the code uses radial intervals of length $0.0004$. All breakpoints align with this partition. In the block $[k-1,k]$ it uses $M=1310k$. The displacement above is less than $283/U$. To use a precomputed table, translate the nominal midpoint by a multiple of $(1,\sqrt3)$ and then by a multiple of $(2,0)$, reflect to nonnegative coordinates, and round each coordinate to the nearest $0.0005$. This costs at most $354/U$ for the grid and $12/U$ for all preceding rounding, since the vertical multiple is at most 14 and $|1.732051-\sqrt3|<0.2/U$. The table uses $\epsilon=660/U$ and $L=7200$.
+
+\lead{Special intervals.} For $[0.001,0.02]$ and $[1.94,2.06]$, start with radial intervals of length $0.001$. Bisect if the desired inequality is unresolved. In integer units of $1/U$, let $a,b$ be the endpoints, $r=\lfloor(a+b)/2\rfloor$, $h=b-r$ and $w=\min(h,\lfloor r/24\rfloor)$. Use $M=\lceil0.2618 b/w\rceil$ and $U\epsilon=\lceil1.415h\rceil+6$. The angular displacement term is at most $w$. There is no table rounding and the vertical multiple is at most one. The values of $L$ are $4800,7200,9600,14400$ as $h$ falls through $400,150,70$. An unresolved final interval aborts the verification.
+
+\lead{Rounding.} The routine \texttt{dir} computes sine and cosine on $[0,\pi/2]$ with scale $10^{15}$ by the degree-24 Taylor recurrences. With $3.141592653589793<\pi<3.141592653589794$, truncating the input angle costs less than two units at this scale. Each term truncation costs less than one unit and is amplified in the sum by at most $e^{\pi/2}<5$. The omitted tail is less than $10^{-18}$. Thus fewer than 150 units are lost before truncating to $10^6$ or $10^{10}$, giving error below 1.01 final units per coordinate. The inner price uses the two endpoints of the folded arc, moving sine and cosine outward by two units before squaring their ratio. The outer midpoint uses scale $10^{10}$ before multiplication by the radius.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Range & Taylor grid & Tangent grid & Required upper bound\\
+\midrule
+$[0.001,0.02]$ & 0.00231814 & 0.00237152 & 0.0024\\
+Ordinary intervals & 0.00216663 & 0.00235086 & 0.0024\\
+$[1.94,2.06]$ & 0.00335832 & 0.00338357 & 0.0034\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The entries bound the averaged integral on every interval, including endpoints. The integers printed by the verifiers are in units of $10^{-8}$. Together with Section 3.1 this proves Lemma 2. \hfill$\square$
+\newpage
+\sect{6\quad An obstruction with thirty-nine points}
+Let $P$ consist of the following pairs divided by 800. The order is left to right within each displayed line. Each pair specifies one point.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$(-680,-382)$ & $(-471,-416)$ & $(-174,-387)$ & $(57,-346)$ & $(268,-376)$ \\
+$(501,-403)$ & $(704,-360)$ & $(-798,-174)$ & $(-583,-218)$ & $(-361,-232)$ \\
+$(-175,-164)$ & $(-19,-119)$ & $(162,-144)$ & $(372,-210)$ & $(578,-189)$ \\
+$(803,-181)$ & $(-718,10)$ & $(-505,-17)$ & $(-317,-4)$ & $(318,-4)$ \\
+$(529,3)$ & $(734,6)$ & $(-796,186)$ & $(-558,187)$ & $(-360,226)$ \\
+$(-179,160)$ & $(-13,124)$ & $(169,142)$ & $(386,191)$ & $(586,211)$ \\
+$(805,194)$ & $(-698,351)$ & $(-527,411)$ & $(-251,434)$ & $(-79,381)$ \\
+$(92,347)$ & $(274,372)$ & $(493,415)$ & $(699,386)$ \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\lead{Proposition 3.} No packing of closed unit disks covers $P$.
+
+\lead{Proof.} The verifier \texttt{direct.cpp} starts with an empty list of centers. Each listed center has a closed rectangle $B_i$ of possible positions and an anchor $p_i\in P$ it must cover. A packing is compatible with a node if distinct centers $c_i\in B_i$ can be chosen in it so that $|c_i-p_i|\le1$. Further centers are unrestricted. Every hypothetical covering is compatible with the root.
+
+For a point and a rectangle, let $m(p,B)$ be their minimum squared distance. For two rectangles let $M(B,C)$ be their maximum squared distance. Compute each by optimizing the coordinates separately. For example, for intervals $[a,b]$ and $[c,d]$ the maximum squared difference is $\max((a-d)^2,(b-c)^2)$.
+
+\lead{Reject.} An anchor with $m(p_i,B_i)>1$ is out of reach. If $M(B_i,B_j)<4$ for $i\ne j$, the two centers are forced too close. Either condition rules out every compatible covering. The strict comparisons preserve tangencies and points on the rim.
+
+\lead{Add.} If $m(p,B_i)>1$ for every listed rectangle, then in every compatible covering an additional center must cover $p$. Append the square $p+[-1,1]^2$ with anchor $p$. This step preserves all compatible coverings. It also applies to the first point at the root.
+
+\lead{Split.} Otherwise choose a rectangle and bisect a longest side at an interior coordinate. Both halves include the dividing line. Every compatible covering survives in at least one child. The scores in the code influence only the choice of rectangle.
+
+The program scales all coordinates by $10^8$. It returns inconclusive if it cannot subdivide or if it would need a fortieth center. In fact a covering uses at most 39 relevant disks after choosing one disk per point and discarding the rest. Integer endpoints describe continuous rectangles, and the subdivision depth is finite. Squared distances are below $3.3\cdot10^{17}$ in scaled units.
+
+The run made $385{,}909{,}500$ binary splits. It rejected $65{,}575{,}653$ leaves by the anchor test and $320{,}333{,}848$ by the separation test. These sum to one more than the split count. No branch was inconclusive. Induction up the tree excludes the root. \hfill$\square$
+\newpage
+\sect{7\quad Reproduction and scope}
+From the \texttt{proof} directory of the source archive, run the following command with Python 3.9 or later and a C++17 compiler supporting signed 128-bit integers.
+\begin{center}
+\texttt{python3 verify.py -{}-full}
+\end{center}
+The default compiler is GNU C++. OpenMP can be disabled with \texttt{OPENMP=0}. The shorter command \texttt{python3 verify.py} runs the main lower-bound computation, a faster check of the upper bound, the rational constants, and all deletion witnesses. The full command also runs the tangent-grid verification, the circle-arrangement check and the direct proof of Section 6.
+
+\lead{Lower bound.} The Taylor implementation uses signed 128-bit intermediates in the Taylor recurrence and angular rescaling. Products for distances and ratios fit in signed 64 bits. For example, whenever $B+d>0$ the numerator for $z$ before rescaling is below $(2.32U)^2$, and only then does the program multiply it by $U$. Appendix A describes a second implementation with different bounds and a change of variables.
+
+\lead{Correction.} A previous draft used $B_+$ to discard arcs. This reverses the necessary inequality. The file \texttt{arc442.py} exhibits a failing subarc by rational arithmetic. The present version uses $B_-$, refines the grid, and replaces all lower-bound results in the table.
+
+\lead{Upper bound.} Two further programs assign a disk to each point and test all candidate partitions. One encloses groups using tiles in the center plane. The other uses a circle arrangement as in \cite[Section 3.1]{b}, allowing either owner at tangencies. Both yield the same exclusion. The file \texttt{remove39.txt} supplies 39 rational placements, one per deletion. Fourteen use two disks and the other 25 use three. The script checks strict coverage and separation, so these examples also work for open disks.
+
+\lead{Discovery.} A search starting from a variation of the five-row pattern of \cite{b} alternated between fitting disk centers for candidate assignments and moving the points to make those assignments less feasible. It produced a symmetric 40-point example. A further deletion followed by perturbation, optimization and rounding yielded the 39 points in Section 6. No numerical optimizer is used to verify either bound.
+
+\lead{Use of AI and review status.} OpenAI ChatGPT was used to search for the configuration, develop the proof adaptations, write and run the verifiers, and draft this note. Both lower-bound calculations and all implementations were developed in the same investigation. Independent review is pending. No claim of priority or of optimality is made.
+
+\begingroup\small
+\renewcommand{\refname}{\large\sffamily\color{ink}References}
+\vspace{-5pt}
+\begin{thebibliography}{4}
+\setlength{\itemsep}{1pt}
+\bibitem{a} G. Aloupis, R. A. Hearn, H. Iwasawa and R. Uehara.
+\href{https://2012.cccg.ca/papers/paper13.pdf}{Covering points with disjoint unit disks}.
+\emph{Proc. 24th Canadian Conference on Computational Geometry}, 41--46, 2012.
+\bibitem{b} S. Bundo and T. Nakai. \href{https://arxiv.org/abs/2612.13642v1}{Improved bounds for two unit disk covering problems}. arXiv:2612.13642v1, 8 December 2026.
+\bibitem{p} P. Perrault. \href{https://arxiv.org/pdf/2612.16399}{Any 12 points can be covered by disjoint unit disks}. arXiv:2612.16399v1, 10 December 2026.
+\bibitem{w} P. Winkler. \emph{Mathematical Puzzles}.
+\href{https://math.dartmouth.edu/news-resources/electronic/puzzlebook/book/notes.pdf}{Notes \& Sources}, entry \emph{Covering the Stains}. Dartmouth College.
+\end{thebibliography}
+\endgroup
+\newpage
+\sect{Appendix A\quad A second enclosure using tangent coordinates}
+The program \texttt{tangent.cpp} checks Lemma 2 for $0.001\le r\le48$ without Taylor approximation. Write $t=\sqrt3\tan\phi$. Each of the twelve sectors is parameterized by $0\le t\le1$, with the appropriate rotation and reflection of
+\[
+ u(t)=\frac{(\sqrt3,t)}{\sqrt{3+t^2}},\quad
+ J(t)=\frac{\sqrt3}{3+t^2},\quad
+ \tfrac12\tan^2\phi=t^2/6.
+\]
+Here $J$ is the absolute angular derivative. On an interval of width $1/M$, bound its angular length by the endpoint values of $J/M$, using monotonicity. Round the lower endpoint down and the upper one up in units of $10^{-12}$. Multiply positive upper bounds by the larger weight and negative ones by the smaller weight. Use this rule at both stages. The outer integral is over one sector and is multiplied by $6/\pi$, with $\pi$ bracketed between $3.1415926$ and $3.1415927$. All required square roots of rational numbers are bracketed by integer comparisons. The floating-point estimate only initializes the search.
+
+\lead{Inner integral.} Form nominal copies for $|i|,|j|\le2$ and retain lengths through $2.33$. As in Section 4, $d=\epsilon+1/U$ suffices, including the error from up to two vertical steps. Copies omitted by index have a horizontal or vertical component exceeding $4/\sqrt3$ even after perturbation. For each interval of width $1/M$, compute its two endpoint directions with component errors at most $1/U$. The true dot product lies between the nominal endpoint dot products, enlarged on both sides by
+\[
+          d+4/U+\left\lceil U^2/(9M^2)\right\rceil/U^2.
+\]
+Indeed, the endpoint error is at most $2.33\sqrt2/U$. For the nominal copy, linear interpolation in \emph{angle} costs at most $2.33\,(\Delta\theta)^2/8$ by the second derivative bound, and $\Delta\theta\le1/(\sqrt3 M)$.
+
+Let $b_-,b_+$ be these bounds and $a_-,a_+$ enclose the true length, obtained by rounding the nominal length outward to units of $1/U$ and allowing $d$, clipping at zero. If $2b_->a_+^2$, discard the arc. For $b_+>0$ the bisector radius is at least $a_-^2/(2b_+)$ whenever the true projection is positive. Use the positive part of this ratio minus one, rounded down, for $z$. The remaining minimum and signed sum follow Section 4. Both implementations round final inner bounds upward to units of $10^{-8}$.
+
+\lead{Outer integral.} For ordinary blocks $[k-1,k]$ with $k=1,2$, use radial width $200/U$, $2900k$ outer intervals, grid spacing $400/U$, $U\epsilon=450$ and $M=480$ inner intervals per sector. For $3\le k\le48$ use $400/U$, $1450k$, $625/U$, $740$ and $384$ respectively. The rotation term is at most $k/(2\sqrt3\,N)$ for $N$ outer intervals. The two displacements including grid and folding are bounded in units of $1/U$ by $142+283+12$ and $283+442+12$.
+
+Special intervals start as in Section 5. Use $N=\lceil0.289b/h\rceil$ and the same displacement budget without grid rounding. Use $M=384,576,840,1440$ as $h$ falls through $200,80,40$. A failed bound at $h\le8$ fails the run.
+\newpage
+\sect{Appendix B\quad What the Lean proof establishes}
+The source archive includes a Lean 4.24.0 project using Mathlib v4.24.0. It treats the plane as $\mathbb C$ and a thirteen-point set as an injective map from $\mathrm{Fin}\,13$. A cover assigns one center to each point. Repeated centers are allowed and distinct centers must be at least 2 apart. Coverage uses strict distance less than 1.
+
+\lead{Verified reduction.} The theorem \texttt{Disk13.cell\_formula} bounds the sum of the rotation-averaged area of a single cell and its averaged radial loss by $2\sqrt3-\pi$. Its proof uses polar integration in six sectors and projection into the translation rectangle. The formal development also proves the component reduction, the pointwise estimate, the averaging argument, the exceptional-pair bound, the numerical comparison in (3), and the estimate in Section 3.1, \texttt{Disk13.paired\_average}. These results require no input from the numerical programs.
+
+\lead{Remaining obligation.} The theorem \texttt{Disk13.thirteen\_from\_core} takes as hypothesis the two bounds of Lemma 2 for $0.006\le r\le48$. Lean also proves that a finite collection of the following interval bounds suffices to discharge this hypothesis. Its soundness theorem is \texttt{Disk13.thirteen\_from\_certificate}.
+
+For a box of radii and angles on $[0,2\pi]\times I$ before the pairing in (4), choose nominal vectors $v,e$ and error radii $d,b$ such that $|re_\alpha-v|\le d$ and $|e_\theta-e|\le b$. Lean obtains these radii from interval midpoints using $|e_s-e_t|\le|s-t|$ and explicit allowances for rounding. There are two ways to supply an upper bound on $K$ throughout the box.
+
+\begin{enumerate}
+\setlength\itemsep{3pt}
+\item If $|v+\lambda-e|+d+b<1$ for some lattice vector $\lambda$, the entire box contributes zero.
+\item Choose $P\ge0$ bounding the price and $0\le q\le2$. One may take $P=c$ or prove $e_x-b\ge0$ and $(1+2P)(e_x-b)^2\ge1$. Either take $q=0$ or verify
+\[
+     q(e_x+b)\le1,\qquad |v+\lambda-qe|\ge q+d+qb
+\]
+for each required lattice translate. The first bound implies $q\le h(\theta)$, and the second gives a true bisector radius of at least $q$ by the triangle inequality. The certified cost is $g(P-\tfrac12(q^2-1)_+)$.
+\end{enumerate}
+For $\lambda=(2m+n,\sqrt3 n)$, indices outside $[-52,52]^2$ have $|\lambda|>52$, so $r\le48$ and $q\le2$ make those checks unnecessary. A shorter witness selects a single $\lambda$ for which $z=v+\lambda-qe$ satisfies $|z_x|\le1$ and $|z_x|+\sqrt3|z_y|\le2$. These are precisely the hexagon inequalities. Lean proves that this choice minimizes $|z|$ over all translates.
+
+\lead{Status of the certificate.} Lean checks two example boxes, one with zero cost and one with upper bound $-0.0026$. It proves how to add signed bounds over subdivisions of both angles and how to join radial intervals. A full certificate for all three radial ranges has yet to be constructed. The C++ programs use different enclosures. Their output does not discharge this Lean hypothesis. The 39-point computation is also outside the formalization.
+\end{document}
+

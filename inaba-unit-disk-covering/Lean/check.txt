@@ -1,0 +1,72 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Checking Disk13/Geometry.lean
+Checking Disk13/Components.lean
+Checking Disk13/Counting.lean
+Checking Disk13/Enclosure.lean
+Checking Disk13/Price.lean
+Checking Disk13/Rays.lean
+Checking Disk13/Lattice.lean
+Checking Disk13/Cells.lean
+Checking Disk13/LocalGeometry.lean
+Checking Disk13/Sector.lean
+Checking Disk13/Polar.lean
+Checking Disk13/Projection.lean
+Checking Disk13/Discrete.lean
+Checking Disk13/Sixfold.lean
+Checking Disk13/Unfold.lean
+Checking Disk13/Area.lean
+Checking Disk13/Reduction.lean
+Checking Disk13/ShortGeometry.lean
+Checking Disk13/RotateKernel.lean
+Checking Disk13/ShortPoint.lean
+Checking Disk13/Short.lean
+Checking Disk13/Bounded.lean
+Checking Disk13/Boxes.lean
+Checking Disk13/BoxSound.lean
+Checking Disk13/Tiles.lean
+Checking Disk13/Retreat.lean
+Checking Disk13/Opposite.lean
+Checking Disk13/Paired.lean
+Checking Disk13/Certificate.lean
+Checking Disk13/Nearest.lean
+Checking Disk13/Examples.lean
+def Disk13.Covered : Disk13.Cloud → Finset Disk13.Idx → Prop :=
+fun p s => ∃ c, (∀ i ∈ s, dist (p i) (c i) < 1) ∧ ∀ i ∈ s, ∀ j ∈ s, c i = c j ∨ 2 ≤ dist (c i) (c j)
+def Disk13.CellFormula : Prop :=
+∀ (p : Disk13.Cloud),
+  Function.Injective p →
+    ∀ (s : Finset Disk13.Idx), ∀ i ∈ s, Disk13.cellArea p s i + Disk13.avg (Disk13.losses p s i) ≤ 2 * √3 - Real.pi
+Disk13.cell_formula : Disk13.CellFormula
+'Disk13.cell_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disk13.tiny_average (r : ℝ) (hr : 0 < r) (hs : r ≤ 1e-3) : Disk13.avg (Disk13.kernel ↑r) ≤ 2064e-6
+'Disk13.tiny_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disk13.radial_only (v : ℂ) : Disk13.avg (Disk13.kernel v) = Disk13.avg (Disk13.kernel ↑‖v‖)
+'Disk13.radial_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disk13.paired_average (r : ℝ) (hr : 0 < r) (hs : r ≤ 6e-3) : Disk13.avg (Disk13.kernel ↑r) ≤ -48e-5
+'Disk13.paired_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Disk13.CoreEstimate : Prop :=
+∀ (r : ℝ),
+  6e-3 ≤ r →
+    r ≤ 48 →
+      (Disk13.band r → Disk13.avg (Disk13.kernel ↑r) ≤ 34e-4) ∧ (¬Disk13.band r → Disk13.avg (Disk13.kernel ↑r) ≤ 24e-4)
+Disk13.thirteen_from_core (h : Disk13.CoreEstimate) (p : Disk13.Cloud) (hp : Function.Injective p) :
+  Disk13.Covered p Finset.univ
+'Disk13.thirteen_from_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Disk13.Certificate : Prop :=
+Disk13.RangeProof 24e-4 6e-3 1.94 ∧ Disk13.RangeProof 34e-4 1.94 2.06 ∧ Disk13.RangeProof 24e-4 2.06 48
+Disk13.box_sound (r a t : ℝ) (hr : 0 ≤ r) (h48 : r ≤ 48) (ht : t ∈ Disk13.sector) (v e : ℂ) (d b cost : ℝ)
+  (hu : ‖Disk13.unitVec a * ↑r - v‖ ≤ d) (he : ‖Disk13.unitVec t - e‖ ≤ b) (h : Disk13.BoxProof v e d b cost) :
+  Disk13.kernel ↑r (a, t) ≤ cost
+'Disk13.box_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disk13.core_of_certificate (h : Disk13.Certificate) : Disk13.CoreEstimate
+'Disk13.core_of_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disk13.thirteen_from_certificate (h : Disk13.Certificate) (p : Disk13.Cloud) (hp : Function.Injective p) :
+  Disk13.Covered p Finset.univ
+'Disk13.thirteen_from_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk13.one_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disk13.exclusion_leaf : Disk13.Leaf 0.99 1.01 (-1e-2) 1e-2 (-1e-2) 1e-2 0
+'Disk13.exclusion_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+Disk13.negative_leaf :
+  Disk13.Leaf 1.099 1.101 (11 * Real.pi / 6 - 1e-3) (11 * Real.pi / 6 + 1e-3) (Real.pi / 6 - 2e-3) (Real.pi / 6)
+    (-26e-4)
+'Disk13.negative_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
