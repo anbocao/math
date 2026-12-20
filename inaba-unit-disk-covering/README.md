@@ -10,7 +10,7 @@ $$13 \leq \sigma \leq N \leq 38.$$
 
 | Result | Method | Evidence |
 | --- | --- | --- |
-| Every 13 points admit an open cover | Rotation averaging, a graph bound, and interval estimates | [Two numerical checks](proof/README.md#lower-bound) and [partial Lean proof](Lean/README.md) |
+| Every 13 points admit an open cover | Rotation averaging, a graph bound, and interval estimates | [Two numerical checks](proof/README.md#lower-bound) and [Lean proof](Lean/README.md) |
 | A particular 39-point set has no closed cover | Subdivision of possible center positions and two partition searches | [Rational coordinates](proof/points39.txt) and [verification programs](proof/README.md#upper-bound) |
 | Deleting any one point from that set allows a strict cover | Explicit rational center coordinates | [39 witnesses](proof/remove39.txt) |
 
@@ -33,7 +33,9 @@ The [recorded run](proof/full-run.txt) shows all requested checks passing. See t
 
 ## Formal verification status
 
-Lean proves the area estimate and the short-distance bound $A(r) \leq -0.00048$ for $0 < r \leq 0.006$. The 13-point theorem still takes an explicit hypothesis for $0.006 \leq r \leq 48$. The C++ programs use different enclosures from the Lean certificate. The 39-point computation is outside Lean. See [the theorem signatures](Lean/check.txt) and Appendix B of the paper.
+[Disk13.cover_at_most_thirteen](Lean/Disk13.lean) proves that any finite set of at most 13 points admits a cover with every point strictly inside its disk and all distinct centers strictly more than two units apart. In particular the closed disks are pairwise disjoint. The proof includes the estimate for the entire distance range up to 48.
+
+Lean proves the soundness of the interval checker and evaluates three Boolean tests with `native_decide`. This adds trust in the native compiler and runtime. No C++ output is imported into Lean. See the [build instructions](Lean/README.md), [theorem types and axiom lists](Lean/check.txt), and Appendix B of the paper. The 39-point computation and the separate results for 14 points remain outside Lean.
 
 ## Background and review
 

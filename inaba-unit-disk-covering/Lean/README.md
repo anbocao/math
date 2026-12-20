@@ -1,55 +1,51 @@
-# Covering thirteen points by disjoint open unit disks
+# Covering up to thirteen points by disjoint unit disks
 
-This is a partial Lean 4 formalization. The main theorem has one explicit mathematical premise. No axiom declares that premise true. A successful build verifies the reduction and the unconditional results, including the area estimate and the negative bound for short distances. It does not finish the full integral estimate.
+[Disk13.lean](Disk13.lean) proves that every finite set of at most thirteen points in the Euclidean plane admits a cover by unit disks. Each point lies strictly inside a disk, and distinct centers are strictly more than two units apart. The disks therefore remain disjoint when their boundaries are included.
 
-## Reproduce the checks
+```lean
+theorem cover_at_most_thirteen (P : Finset ℂ) (hp : P.card ≤ 13) :
+    ∃ C : Finset ℂ, C.card ≤ P.card ∧ (∀ x ∈ P, ∃ c ∈ C, dist x c < 1) ∧
+      (∀ c ∈ C, ∀ d ∈ C, c ≠ d → 2 < dist c d)
+```
 
-Use Lean 4.24.0 with Mathlib v4.24.0. The first two commands below fetch dependencies and the corresponding Mathlib cache. Run them from this directory in a normal Elan installation with Git access.
+The plane is identified with ℂ. The only hypothesis is the cardinality bound. [Disk13.disjoint_closed_disks](Disk13.lean) gives a second statement using Mathlib's `Metric.closedBall` and `PairwiseDisjoint`.
 
-    lake update
-    lake exe cache get
-    lake build Disk13
-    lake env lean Disk13.lean
+## Reproduce the proof
 
-Another way to check this exact source tree after preparing Mathlib is
+Use Lean 4.24.0 and Mathlib v4.24.0. The toolchain and Lake configuration pin these versions. From this directory on a machine with Elan, Git and a native build toolchain, run
 
-    lake env bash check.sh
+```sh
+lake update
+lake exe cache get
+LEAN_NUM_THREADS=8 lake build Disk13
+```
 
-The script compiles the local modules in dependency order in a fresh temporary directory, then runs the root file. The included check.txt is the compiler output from this script with a local copy of the pinned Mathlib release already on LEAN_PATH. The release sources and binary cache are not bundled. The project was tested using the Lean command-line compiler. The downloadable Lake configuration is for setting up the same dependencies on another machine.
+To recheck the mathematical modules in dependency order in a fresh temporary directory, run `LEAN_NUM_THREADS=8 bash check.sh`. The script first builds the numerical results with Lake, which reuses unchanged artifacts. To force a new evaluation of the three Boolean checks, run `lake clean disk13` before rebuilding or start with a fresh checkout. Set the thread count to suit your machine.
 
-## Main results
+Lake compiles [Disk13Calc.lean](Disk13Calc.lean) as a native module. Running the numerical proof file directly without this build step can be very slow. A local run of the three checks took about four minutes with eight Lean worker threads. The time for Mathlib setup and the geometric proofs is additional.
 
-* Disk13.cell_formula proves CellFormula for arbitrary distinct sites and all subsets. It bounds a single averaged cell area plus the corresponding loss by 2√3 − π. There is no cell-area assumption in the final theorems.
-* Disk13.radial_only proves that the average for a nonzero displacement only depends on its norm.
-* Disk13.paired_average proves A(r) ≤ −0.00048 for every 0 < r ≤ 0.006. It pairs opposite rotations and integrates the signed cost. An earlier, weaker estimate for 0 < r ≤ 0.001 is retained as Disk13.tiny_average.
-* Disk13.thirteen_from_core proves coverage for all injective maps from Fin 13 to ℂ given Disk13.CoreEstimate. The latter asks for the two upper bounds of Lemma 2 only for 0.006 ≤ r ≤ 48.
-* Disk13.core_of_certificate and Disk13.thirteen_from_certificate prove the sufficiency of an alternative interval certificate. The proof covers every point of each interval, even at a subdivision boundary. A full certificate remains to be supplied.
+## What Lean checks
 
-The command #print axioms in Disk13.lean reports only propext, Classical.choice and Quot.sound for the reported theorems. The type printed by #check also matters. A premise in the theorem type does not appear in its axiom list.
+[Disk13.Fast.core_sound](Disk13/Complete.lean) proves that three successful Boolean checks imply the real-variable estimate on the whole interval from 0.006 to 48. Its axiom list contains only `propext`, `Classical.choice` and `Quot.sound`.
 
-## What the certificate still requires
+[Disk13Results.lean](Disk13Results.lean) proves those three equalities by `native_decide`. The final theorems consequently also depend on `Lean.ofReduceBool` and `Lean.trustCompiler`. This requires trusting the native compiler and runtime. The proof has no project-specific axioms, proof placeholders or external numerical inputs. The C++ checks in the paper are separate.
 
-RangeProof must be constructed for the following three triples of upper bound, left endpoint and right endpoint.
+[check.txt](check.txt) records the theorem types and the output of `#print axioms`. In particular, `Disk13.core_estimate` has type `Disk13.CoreEstimate` with no premises. The earlier theorem `thirteen_from_core` is now applied to this proof.
 
-| Bound | Left | Right |
-|---|---|---|
-| 0.0024 | 0.006 | 1.94 |
-| 0.0034 | 1.94 | 2.06 |
-| 0.0024 | 2.06 | 48 |
+| Result | Closed interval or intervals for the distance | Upper bound on the average |
+| --- | --- | --- |
+| `tiny_checked` | [0.006, 0.02] | 0.0024 |
+| `ordinary_checked` | [0.02, 1.94] and [2.06, 48] | 0.0024 |
+| `window_checked` | [1.94, 2.06] | 0.0034 |
 
-The closed intervals require the stronger bound at both common endpoints. Each range may be split again. Each radial leaf needs a Slab, a subdivision of the full rotation interval into rows, each further subdivided in the ray angle. Leaf accepts exact or rounded nominal vectors if the rounding error is proved. BoxProof accepts either an exclusion or a signed cost bound. The theorem one_witness can reduce the lattice comparison to a single closest translate. See Examples.lean for two fully verified individual leaves.
+The bounds hold between grid points and include both endpoints of each interval. At 1.94 and 2.06 the stronger bound also holds. For positive distances up to 0.006 the analytic theorem [paired_average](Disk13/Paired.lean) gives an upper bound of −0.00048.
 
-These are proof objects with real inequalities as obligations. There is no automatic reader of the C++ tables. The Taylor and tangent grids in the companion numerical proof use different estimates and symmetry reductions. Constructing these interval proofs or proving CoreEstimate another way is the outstanding step. The upper bound using 39 points is outside this project.
+## Reading the argument
 
-## Source guide
+1. [Area](Disk13/Area.lean), [Reduction](Disk13/Reduction.lean) and [Paired](Disk13/Paired.lean) reduce the covering problem to bounds on an averaged signed contribution for each pair of points.
+2. [Sym](Disk13/Sym.lean) reduces the outer angular integral to a twelfth of a turn. [Trig](Disk13/Trig.lean) proves the error bound for integer Taylor approximations to directions. [PriceBin](Disk13/PriceBin.lean) bounds the price and cap throughout each angular interval.
+3. [PackProof](Disk13/PackProof.lean), [Inner](Disk13/Inner.lean), [Sweep](Disk13/Sweep.lean) and [RayProof](Disk13/RayProof.lean) control all lattice copies. [GridBound](Disk13/GridBound.lean) integrates the signed upper bounds. A coarse angular interval can be skipped only when a proof excludes the entire interval.
+4. [OuterError](Disk13/OuterError.lean) and [OuterProof](Disk13/OuterProof.lean) control the change of radius and rotation throughout each cell. [TabProof](Disk13/TabProof.lean) covers the triangular lookup table with its rounding errors. [LocalProof](Disk13/LocalProof.lean) handles adaptive subdivision near zero and two.
+5. [Complete](Disk13/Complete.lean) joins the three checks. [FiniteCover](Disk13/FiniteCover.lean) pads smaller sets to thirteen points, dilates the centers slightly while preserving strict coverage, and discards unused centers.
 
-| Modules | Subject |
-|---|---|
-| Geometry, Components, Counting, Price | Minimal failures, exceptional graph, signed inequalities and constants |
-| Rays, Lattice, Cells, LocalGeometry | Kernel, packing, uncovered translations and measurability |
-| Sector, Polar, Projection, Discrete, Sixfold, Unfold, Area | Polar area, lattice projection and the one-cell estimate |
-| Enclosure, Reduction | Local enclosure inequalities and the reduction to pair estimates |
-| ShortGeometry, RotateKernel, ShortPoint, Short, Bounded | Initial radial reduction and the earlier short-distance estimate |
-| Retreat, Opposite, Paired | Section 3.1 and the reduction to CoreEstimate |
-| Boxes, BoxSound, Tiles, Certificate | Uniform bounds on boxes, integration and coverage by interval trees |
-| Nearest, Examples | A single nearest-copy witness and two certified sample boxes |
+The [earlier interval certificate](Disk13/Certificate.lean) and its [examples](Disk13/Examples.lean) remain available as an alternative sufficient condition. The complete proof uses the integer checker above. The 39-point obstruction and the results for special configurations of fourteen points remain outside this formalization.

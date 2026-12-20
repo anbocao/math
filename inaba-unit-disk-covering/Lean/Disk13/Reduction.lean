@@ -1,6 +1,7 @@
 import Disk13.Area
 /-!
-The remaining proposition RadialEstimate is open. It is an explicit parameter.
+This reduction takes RadialEstimate as an explicit parameter. The proof in
+Disk13.lean supplies it via radial_of_compact and compact_of_core.
 The cell integral is proved by Disk13.cell_formula.
 After averaging the rotation variable over a whole turn, only one signed
 sector of the hexagon is needed. The normalization is in Disk13.Price.
@@ -9,7 +10,7 @@ noncomputable section
 namespace Disk13
 open Finset Real MeasureTheory
 
-/-- Remaining numerical and analytic obligation for arbitrary initial direction. -/
+/-- Pair estimate for arbitrary initial direction. -/
 def RadialEstimate : Prop :=
   ∀ v : ℂ, 0 < ‖v‖ → ‖v‖ ≤ 48 →
     (band ‖v‖ → avg (kernel v) ≤ 0.0034) ∧

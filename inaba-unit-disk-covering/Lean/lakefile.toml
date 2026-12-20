@@ -1,5 +1,5 @@
 name = "disk13"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["Disk13"]
 
 [[require]]
@@ -9,3 +9,11 @@ rev = "v4.24.0"
 
 [[lean_lib]]
 name = "Disk13"
+
+[[lean_lib]]
+name = "Disk13Calc"
+precompileModules = true
+moreLeancArgs = ["-O3"]
+
+[[lean_lib]]
+name = "Disk13Results"

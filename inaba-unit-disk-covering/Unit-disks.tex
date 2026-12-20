@@ -54,7 +54,7 @@ Bundo and Nakai \cite{b} proved $12\le\sigma\le42$ by other methods, giving a 43
 \vspace{-6pt}
 {\small\lead{Figure 1.} Left, the 39-point set. Right, deleting the circled point $(-471,-416)/800$ lets two unit disks cover the other 38. Their centers are $(-1089443,467796)/10^6$ and $(759398,-318777)/10^6$. The figure crops both disks.\par}
 
-\lead{Status.} The two computational arguments are reproducible from the supplied sources. Appendix B describes the partial Lean formalization. The exact thresholds remain open.
+\lead{Status.} The two computational arguments are reproducible from the supplied sources. Appendix B describes the Lean proof of the lower bound. The exact thresholds remain open.
 \newpage
 \sect{2\quad An area inequality for a failed cover}
 Suppose some set of thirteen distinct points has no open cover. Choose a smallest noncoverable subset $S=\{p_1,\ldots,p_n\}$ of it. Join points at distances less than 4. If the graph were disconnected, we could cover its components separately and keep only disks covering an assigned point. Centers from different components would be more than $4-1-1=2$ apart. Thus $2\le n\le13$ and the diameter of $S$ is at most $4(n-1)\le48$.
@@ -299,26 +299,34 @@ Let $b_-,b_+$ be these bounds and $a_-,a_+$ enclose the true length, obtained by
 
 Special intervals start as in Section 5. Use $N=\lceil0.289b/h\rceil$ and the same displacement budget without grid rounding. Use $M=384,576,840,1440$ as $h$ falls through $200,80,40$. A failed bound at $h\le8$ fails the run.
 \newpage
-\sect{Appendix B\quad What the Lean proof establishes}
-The source archive includes a Lean 4.24.0 project using Mathlib v4.24.0. It treats the plane as $\mathbb C$ and a thirteen-point set as an injective map from $\mathrm{Fin}\,13$. A cover assigns one center to each point. Repeated centers are allowed and distinct centers must be at least 2 apart. Coverage uses strict distance less than 1.
-
-\lead{Verified reduction.} The theorem \texttt{Disk13.cell\_formula} bounds the sum of the rotation-averaged area of a single cell and its averaged radial loss by $2\sqrt3-\pi$. Its proof uses polar integration in six sectors and projection into the translation rectangle. The formal development also proves the component reduction, the pointwise estimate, the averaging argument, the exceptional-pair bound, the numerical comparison in (3), and the estimate in Section 3.1, \texttt{Disk13.paired\_average}. These results require no input from the numerical programs.
-
-\lead{Remaining obligation.} The theorem \texttt{Disk13.thirteen\_from\_core} takes as hypothesis the two bounds of Lemma 2 for $0.006\le r\le48$. Lean also proves that a finite collection of the following interval bounds suffices to discharge this hypothesis. Its soundness theorem is \texttt{Disk13.thirteen\_from\_certificate}.
-
-For a box of radii and angles on $[0,2\pi]\times I$ before the pairing in (4), choose nominal vectors $v,e$ and error radii $d,b$ such that $|re_\alpha-v|\le d$ and $|e_\theta-e|\le b$. Lean obtains these radii from interval midpoints using $|e_s-e_t|\le|s-t|$ and explicit allowances for rounding. There are two ways to supply an upper bound on $K$ throughout the box.
-
-\begin{enumerate}
-\setlength\itemsep{3pt}
-\item If $|v+\lambda-e|+d+b<1$ for some lattice vector $\lambda$, the entire box contributes zero.
-\item Choose $P\ge0$ bounding the price and $0\le q\le2$. One may take $P=c$ or prove $e_x-b\ge0$ and $(1+2P)(e_x-b)^2\ge1$. Either take $q=0$ or verify
+\sect{Appendix B\quad The Lean proof of the lower bound}
+The Lean 4.24.0 project with Mathlib v4.24.0 models the Euclidean plane as $\mathbb C$. The theorem \texttt{Disk13.cover\_at\_most\_thirteen} takes a finite set $P\subseteq\mathbb C$ and the sole hypothesis $|P|\le13$. It produces a finite set of centers $C$, with $|C|\le |P|$, satisfying
 \[
-     q(e_x+b)\le1,\qquad |v+\lambda-qe|\ge q+d+qb
+   \forall x\in P\ \exists c\in C\quad |x-c|<1,
+   \qquad
+   \forall c,d\in C\quad c\ne d\ \Longrightarrow\ |c-d|>2.
 \]
-for each required lattice translate. The first bound implies $q\le h(\theta)$, and the second gives a true bisector radius of at least $q$ by the triangle inequality. The certified cost is $g(P-\tfrac12(q^2-1)_+)$.
-\end{enumerate}
-For $\lambda=(2m+n,\sqrt3 n)$, indices outside $[-52,52]^2$ have $|\lambda|>52$, so $r\le48$ and $q\le2$ make those checks unnecessary. A shorter witness selects a single $\lambda$ for which $z=v+\lambda-qe$ satisfies $|z_x|\le1$ and $|z_x|+\sqrt3|z_y|\le2$. These are precisely the hexagon inequalities. Lean proves that this choice minimizes $|z|$ over all translates.
+In particular, even the closed unit disks are pairwise disjoint. This conclusion is also stated directly as \texttt{Disk13.disjoint\_closed\_disks}.
 
-\lead{Status of the certificate.} Lean checks two example boxes, one with zero cost and one with upper bound $-0.0026$. It proves how to add signed bounds over subdivisions of both angles and how to join radial intervals. A full certificate for all three radial ranges has yet to be constructed. The C++ programs use different enclosures. Their output does not discharge this Lean hypothesis. The 39-point computation is also outside the formalization.
+\lead{Reduction.} The indexed theorem \texttt{Disk13.thirteen} starts with thirteen distinct points. The proof formalizes the component reduction, the exceptional-pair graph bound, and the averaging argument. The theorem \texttt{Disk13.cell\_formula} uses polar integration and lattice projection to bound the sum of a rotation-averaged cell area and the averaged radial loss by $2\sqrt3-\pi$. For $0<r\le0.006$, \texttt{Disk13.paired\_average} proves $A(r)\le-0.00048$.
+
+\lead{Interval proof.} For the remaining radii, \texttt{Disk13.core\_estimate} proves the bounds in Lemma 2. The Lean checker in \texttt{Disk13Calc.lean} uses exact integer arithmetic. It computes directions by summing 44 Taylor terms over a common denominator and rounding the coordinates. The proof bounds the Taylor remainder, the approximation to $\pi$, and all rounding errors. It reduces the outer integral to $[0,\pi/6]$ by symmetry and retains all six sectors of the inner integral. Each angular cell is either excluded in full or bounded by signed estimates on its subcells.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Radial intervals & Upper bound on $A(r)$ & Check \\
+\midrule
+$[0.006,0.02]$ & $0.0024$ & Adaptive subdivision \\
+$[0.02,1.94]\cup[2.06,48]$ & $0.0024$ & Triangular lookup table \\
+$[1.94,2.06]$ & $0.0034$ & Adaptive subdivision \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the table, the radial step is $800/10^6$ and the spatial mesh is $500/10^6$. In each block $[k-1,k]$ the proof uses $655k$ outer intervals. A table entry covers a ball of radius $930/10^6$ about the grid point. This allowance includes the motion within the radial and angular intervals, the lattice reduction, and rounding to the grid. On the adaptive ranges the checker starts with intervals of width $0.001$ and bisects whenever the local bound is inconclusive. All interval statements include their endpoints.
+
+\lead{From indexed points to finite sets.} Pad $P$ to thirteen distinct points and obtain a strict cover with center separation at least 2. Continuity and finiteness allow a common dilation of the centers by a factor slightly greater than one while keeping every assigned distance below 1. Retain only centers assigned to points of $P$.
+
+\lead{Verification scope.} The theorem \texttt{Disk13.Fast.core\_sound} proves that three successful Boolean checks imply the continuous estimates. Lean evaluates the checks with \texttt{native\_decide}, which adds trust in the native compiler and runtime. The proof uses no output from the C++ programs. The 39-point obstruction remains outside the formalization.
 \end{document}
-
